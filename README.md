@@ -1,5 +1,5 @@
-# claude-tmux
-parallel claude code agents in tmux — plug and play
+# Claude Code Agent Teams with tmux
+plug-and-play `.claude` folder for running parallel agents in tmux
 
 ![Agent Teams](https://img.shields.io/badge/Agent_Teams-tmux-64ffda?style=flat&labelColor=1a1a2e) ![Plug & Play](https://img.shields.io/badge/Plug_&_Play-.claude_folder-e8486a?style=flat&labelColor=1a1a2e) ![License](https://img.shields.io/badge/License-MIT-bd93f9?style=flat&labelColor=1a1a2e)
 
@@ -7,13 +7,41 @@ parallel claude code agents in tmux — plug and play
   <img src="assets/tmux-split.svg" alt="Agent Teams in tmux split panes" width="700">
 </p>
 
-## HOW IT WORKS
+---
 
-One Claude (the **team lead**) spawns **teammates** — independent Claude Code sessions running in parallel tmux panes. They coordinate through a **shared task list** and **mailbox**.
+## CONCEPTS
 
-<p align="center">
-  <img src="assets/architecture.svg" alt="Architecture: Team Lead → Agents → Shared Layer" width="700">
-</p>
+Before diving in, here's how the pieces fit together:
+
+| Concept | What it is | How it's created |
+|---------|-----------|-----------------|
+| **Agent** | A single Claude Code session running in your terminal | You run `claude` |
+| **Subagent** | A specialized agent with its own prompt, tools, and model — acts as a tool other agents can invoke | Defined as `.md` files in `.claude/agents/` |
+| **Custom Agent** | A subagent you create yourself for your project's specific needs | You create a `.md` file in `.claude/agents/` |
+| **Agent Team** | Multiple agents (a lead + teammates) working in parallel on the same codebase with shared task list and mailbox | You ask Claude to "create a team" |
+| **tmux** | Terminal multiplexer — splits your terminal into panes so you can see all agents at once | Each teammate gets its own pane |
+
+**How they connect:**
+
+```
+You → claude (Agent) → "Create a team"
+                            │
+                    ┌───────┼───────┐
+                    ▼       ▼       ▼
+               Teammate  Teammate  Teammate    ← Agent Team (in tmux panes)
+                    │       │       │
+                    ▼       ▼       ▼
+               implementer  tester  code-reviewer  ← Subagents (tools they invoke)
+                    │       │       │
+                    └───────┼───────┘
+                            ▼
+                  Shared: task list, mailbox,
+                  codebase, CLAUDE.md
+```
+
+> **Key distinction:** Teammates are created on the fly by the team lead based on your prompt. Subagents are pre-defined tools in `.claude/agents/` that any agent (lead or teammate) can invoke for specialized work.
+
+---
 
 ## WHAT'S INSIDE
 
@@ -21,18 +49,18 @@ One Claude (the **team lead**) spawns **teammates** — independent Claude Code 
 .claude/
 ├── settings.json                 # Enables agent teams
 └── agents/
-    ├── implementer.md            # Writes production code
-    ├── code-reviewer.md          # Reviews for bugs & security
-    └── tester.md                 # Writes and runs tests
-CLAUDE.md                         # Shared team instructions
+    ├── implementer.md            # Subagent: writes production code
+    ├── code-reviewer.md          # Subagent: reviews for bugs & security
+    └── tester.md                 # Subagent: writes and runs tests
+CLAUDE.md                         # Shared rules all agents follow
 setup.sh                          # One-click enable
 ```
 
-| Component | What it does |
-|-----------|-------------|
-| **Agent Teams** | Claude spawns teammates as independent sessions in tmux panes |
-| **Custom Agents** | Pre-defined subagents in `.claude/agents/` — any session can invoke them |
-| **CLAUDE.md** | Shared rules all agents follow (task claiming, handoffs, standards) |
+<p align="center">
+  <img src="assets/architecture.svg" alt="Architecture: Team Lead → Agents → Shared Layer" width="700">
+</p>
+
+---
 
 ## SETUP
 
@@ -50,6 +78,8 @@ cp claude-tmux/CLAUDE.md /path/to/your/project/
 ```
 
 > `setup.sh` creates `.claude/settings.json` with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` at the **project level** — your global `~/.claude/settings.json` stays untouched.
+
+---
 
 ## USAGE
 
@@ -71,11 +101,11 @@ or simply:
 Create a team and work on the open issues in this repo.
 ```
 
-Claude reads `CLAUDE.md` for team rules and knows about agents in `.claude/agents/`. It creates the team, splits tmux into panes, and starts coordinating.
+Claude reads `CLAUDE.md` for team rules, knows about subagents in `.claude/agents/`, creates the team, splits tmux into panes, and starts coordinating.
 
-> **Note:** Agents in `.claude/agents/` are **subagents** (specialized tools any teammate can invoke). The **teammates** themselves are created on the fly by the team lead based on your prompt. You describe the task, Claude decides the team structure.
+---
 
-## NAVIGATING
+## NAVIGATING TMUX
 
 | Action | Keys |
 |--------|------|
@@ -88,9 +118,11 @@ Claude reads `CLAUDE.md` for team rules and knows about agents in `.claude/agent
 
 > **Display mode** defaults to `"auto"` — split panes inside tmux, in-process otherwise. Override with `claude --teammate-mode in-process` or `claude --teammate-mode tmux`.
 
-## CUSTOM AGENTS
+---
 
-This repo ships with 3 agents in `.claude/agents/`. Add your own by creating a markdown file:
+## CUSTOM AGENTS (SUBAGENTS)
+
+This repo ships with 3 subagents. Add your own by creating a `.md` file in `.claude/agents/`:
 
 ```markdown
 ---
@@ -104,14 +136,33 @@ You are a security auditor. Review code for OWASP top 10
 vulnerabilities. Reference specific lines and suggest fixes.
 ```
 
-| Included Agent | Description | Model |
-|---------------|-------------|-------|
-| [`implementer`](.claude/agents/implementer.md) | Writes production code | sonnet |
-| [`code-reviewer`](.claude/agents/code-reviewer.md) | Reviews for bugs & security | sonnet |
-| [`tester`](.claude/agents/tester.md) | Writes and runs tests | sonnet |
+### Included Subagents
 
-> **Scope:** `.claude/agents/` = project-level · `~/.claude/agents/` = global (all projects)
-> **Models:** `opus`, `sonnet`, `haiku`, or `inherit`
+| Agent | File | Description | Model |
+|-------|------|-------------|-------|
+| implementer | [`.claude/agents/implementer.md`](.claude/agents/implementer.md) | Writes production code | sonnet |
+| code-reviewer | [`.claude/agents/code-reviewer.md`](.claude/agents/code-reviewer.md) | Reviews for bugs & security | sonnet |
+| tester | [`.claude/agents/tester.md`](.claude/agents/tester.md) | Writes and runs tests | sonnet |
+
+### Configuration
+
+| Field | Required | Options |
+|-------|----------|---------|
+| `name` | Yes | Any unique name |
+| `description` | Yes | When this agent should be invoked |
+| `prompt` | Yes | The markdown body below the frontmatter |
+| `tools` | No | `Read`, `Edit`, `Write`, `Bash`, `Glob`, `Grep`, etc. |
+| `model` | No | `opus`, `sonnet`, `haiku`, or `inherit` |
+| `maxTurns` | No | Max agentic turns before stopping |
+
+### Scope
+
+| Location | Scope |
+|----------|-------|
+| `.claude/agents/` | Project-level — shared with your team via git |
+| `~/.claude/agents/` | Global — available in all your projects |
+
+---
 
 ## CLEANUP
 
@@ -121,6 +172,8 @@ tmux kill-server               # kill all sessions
 ```
 
 > Active teammates consume tokens even when idle — always clean up when done.
+
+---
 
 ## TROUBLESHOOTING
 
@@ -132,6 +185,8 @@ tmux kill-server               # kill all sessions
 | Custom agents not loading | Restart Claude or run `/agents` to reload |
 | Orphaned sessions | `tmux ls` → kill stale ones |
 | High token usage | Keep teams small, use focused prompts, clean up when done |
+
+---
 
 ## REFERENCES
 
