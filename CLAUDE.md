@@ -1,22 +1,28 @@
-# Project Instructions
+# Team Instructions
 
-This file is loaded by all Claude Code agents in this project, including teammates.
+## Coordination
 
-## Shared Context
+- Check the shared task list before starting work
+- Claim a task before working on it — don't duplicate effort
+- Post status updates after completing each task
+- If blocked, message the relevant teammate via the mailbox
 
-- This is a tutorial repository for Claude Code Agent Teams with tmux
-- All agents should follow clean code practices
-- Prefer simple, readable solutions over clever ones
+## Custom Agents
 
-## Conventions
+This project includes custom agents in `.claude/agents/`. Use them:
 
-- Use bash for scripts (not sh or zsh)
-- Quote all shell variables
-- Use `set -euo pipefail` in bash scripts
-- Write concise commit messages in imperative mood
+- **implementer** — writes production code
+- **code-reviewer** — reviews for bugs and security issues
+- **tester** — writes and runs tests
 
-## Communication
+## Standards
 
-- When working as a team, post status updates after completing each task
-- If blocked, message the relevant teammate directly
-- Use the shared task list to track progress
+- Keep changes small and focused
+- Write tests for new functionality
+- Get a review before merging
+
+## Handoffs
+
+- When done, message the next teammate with context
+- If waiting on someone, pick up the next unclaimed task
+- If two agents need the same file, coordinate first

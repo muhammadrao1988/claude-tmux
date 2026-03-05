@@ -1,118 +1,138 @@
-# Claude Code Agent Teams with tmux
+# claude-tmux
+parallel claude code agents in tmux — plug and play
 
-Run multiple Claude Code agents side by side in tmux panes — a code writer, reviewer, and tester working together on your project.
+![Agent Teams](https://img.shields.io/badge/Agent_Teams-tmux-64ffda?style=flat&labelColor=1a1a2e) ![Plug & Play](https://img.shields.io/badge/Plug_&_Play-.claude_folder-e8486a?style=flat&labelColor=1a1a2e) ![License](https://img.shields.io/badge/License-MIT-bd93f9?style=flat&labelColor=1a1a2e)
 
-## What are Claude Code Agent Teams?
+<p align="center">
+  <img src="assets/tmux-split.svg" alt="Agent Teams in tmux split panes" width="700">
+</p>
 
-Agent Teams let you run multiple Claude Code instances that collaborate in real time. Each agent gets its own tmux pane, can see the shared codebase, and can message other agents directly. You orchestrate them from a single terminal.
+## HOW IT WORKS
 
-## Prerequisites
+One Claude (the **team lead**) spawns **teammates** — independent Claude Code sessions running in parallel tmux panes. They coordinate through a **shared task list** and **mailbox**.
 
-- [tmux](https://github.com/tmux/tmux) installed
-- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed (`npm install -g @anthropic-ai/claude-code`)
-- Logged in (`claude login`)
+<p align="center">
+  <img src="assets/architecture.svg" alt="Architecture: Team Lead → Agents → Shared Layer" width="700">
+</p>
 
-## Quick Setup
+## WHAT'S INSIDE
 
+```
+.claude/
+├── settings.json                 # Enables agent teams
+└── agents/
+    ├── implementer.md            # Writes production code
+    ├── code-reviewer.md          # Reviews for bugs & security
+    └── tester.md                 # Writes and runs tests
+CLAUDE.md                         # Shared team instructions
+setup.sh                          # One-click enable
+```
+
+| Component | What it does |
+|-----------|-------------|
+| **Agent Teams** | Claude spawns teammates as independent sessions in tmux panes |
+| **Custom Agents** | Pre-defined subagents in `.claude/agents/` — any session can invoke them |
+| **CLAUDE.md** | Shared rules all agents follow (task claiming, handoffs, standards) |
+
+## SETUP
+
+**Option A** — Clone and use directly:
 ```bash
-git clone https://github.com/YOUR_USERNAME/claude-tmux.git
+git clone https://github.com/muhammadrao1988/claude-tmux.git
 cd claude-tmux
 bash setup.sh
 ```
 
-The setup script:
-1. Verifies tmux and claude are installed
-2. Enables agent teams in `~/.claude/settings.json`
-
-## Launch Your First Team
-
-1. Start a tmux session:
-   ```bash
-   tmux new -s team
-   ```
-
-2. Launch Claude Code:
-   ```bash
-   claude
-   ```
-
-3. Ask Claude to create teammates:
-   ```
-   Create 3 teammates: a code writer, a reviewer, and a tester.
-   The writer should implement a fizzbuzz function,
-   the reviewer should check it, and the tester should write tests.
-   ```
-
-Claude will automatically split your tmux window into panes — one per agent.
-
-## How It Works
-
-```
-┌─────────────────────────────────────────┐
-│ tmux session: "team"                    │
-├──────────────┬──────────┬───────────────┤
-│  You +       │ Reviewer │    Tester     │
-│  Code Writer │          │               │
-│              │ Reviews  │ Writes and    │
-│  Writes code │ changes, │ runs tests,   │
-│  and sends   │ posts    │ reports       │
-│  to reviewer │ feedback │ results       │
-├──────────────┴──────────┴───────────────┤
-│  Shared: codebase, CLAUDE.md, task list │
-└─────────────────────────────────────────┘
+**Option B** — Copy into an existing project:
+```bash
+cp -r claude-tmux/.claude /path/to/your/project/
+cp claude-tmux/CLAUDE.md /path/to/your/project/
 ```
 
-- **Shared codebase** — all agents read/write the same files
-- **CLAUDE.md** — every agent loads `CLAUDE.md` for shared instructions
-- **Direct messaging** — agents can send messages to specific teammates
-- **Task list** — agents coordinate via a shared task list
+> `setup.sh` creates `.claude/settings.json` with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` at the **project level** — your global `~/.claude/settings.json` stays untouched.
 
-## Navigating tmux Panes
+## USAGE
 
-| Action | Command |
-|--------|---------|
-| Click a pane | Mouse click (if mouse mode enabled) |
-| Switch pane | `Ctrl+B` then arrow key |
-| Cycle agents in a pane | `Shift+Down` |
-| List sessions | `tmux ls` |
-| Detach from session | `Ctrl+B` then `d` |
+```bash
+cd your-project
+tmux new -s team
+claude
+```
+
+Then describe your team in natural language:
+
+```
+Create a team: one agent to build a REST API,
+one to write tests, one to review the code.
+```
+
+Claude creates the team, splits tmux into panes, and starts coordinating.
+
+## NAVIGATING
+
+| Action | Keys |
+|--------|------|
+| Switch pane | `Ctrl+B` → arrow key |
+| Cycle teammates | `Shift+Down` |
+| Toggle task list | `Ctrl+T` |
+| Message a teammate | `Shift+Down` to them, then type |
+| Detach (agents keep running) | `Ctrl+B` → `d` |
 | Reattach | `tmux attach -t team` |
 
-## Customizing Agent Roles with CLAUDE.md
+> **Display mode** defaults to `"auto"` — split panes inside tmux, in-process otherwise. Override with `claude --teammate-mode in-process` or `claude --teammate-mode tmux`.
 
-Edit `CLAUDE.md` in your project root to give all agents shared instructions. See [`examples/CLAUDE.md`](examples/CLAUDE.md) for role-based templates like:
+## CUSTOM AGENTS
 
-- **Code Writer** — implements features, follows style guide
-- **Code Reviewer** — checks for bugs and security issues
-- **Tester** — writes and runs tests, reports results
+This repo ships with 3 agents in `.claude/agents/`. Add your own by creating a markdown file:
 
-## Cleanup
+```markdown
+---
+name: security-auditor
+description: Audits code for security vulnerabilities
+tools: Read, Grep, Glob, Bash
+model: sonnet
+---
 
-List active tmux sessions:
-```bash
-tmux ls
+You are a security auditor. Review code for OWASP top 10
+vulnerabilities. Reference specific lines and suggest fixes.
 ```
 
-Kill a specific session:
+| Included Agent | Description | Model |
+|---------------|-------------|-------|
+| [`implementer`](.claude/agents/implementer.md) | Writes production code | sonnet |
+| [`code-reviewer`](.claude/agents/code-reviewer.md) | Reviews for bugs & security | sonnet |
+| [`tester`](.claude/agents/tester.md) | Writes and runs tests | sonnet |
+
+> **Scope:** `.claude/agents/` = project-level · `~/.claude/agents/` = global (all projects)
+> **Models:** `opus`, `sonnet`, `haiku`, or `inherit`
+
+## CLEANUP
+
 ```bash
-tmux kill-session -t team
+tmux kill-session -t team      # kill one session
+tmux kill-server               # kill all sessions
 ```
 
-Kill all tmux sessions:
-```bash
-tmux kill-server
-```
+> Active teammates consume tokens even when idle — always clean up when done.
 
-## Troubleshooting
+## TROUBLESHOOTING
 
-| Problem | Solution |
-|---------|----------|
-| `tmux: command not found` | Install tmux (see [Prerequisites](#prerequisites)) |
-| Teams not starting | Run `bash setup.sh` to enable the feature flag |
-| Orphaned sessions | Run `tmux ls` and kill stale sessions |
-| Agents not communicating | Ensure all agents are in the same tmux session |
-| Settings not applied | Check `~/.claude/settings.json` has `teammateMode: "tmux"` |
+| Problem | Fix |
+|---------|-----|
+| `tmux: command not found` | `sudo apt install tmux` or `brew install tmux` |
+| Teams not starting | Run `bash setup.sh` — needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| No split panes | Start Claude **inside** a tmux session |
+| Custom agents not loading | Restart Claude or run `/agents` to reload |
+| Orphaned sessions | `tmux ls` → kill stale ones |
+| High token usage | Keep teams small, use focused prompts, clean up when done |
 
-## License
+## REFERENCES
+
+- [Agent Teams docs](https://code.claude.com/docs/en/agent-teams)
+- [Custom Subagents docs](https://code.claude.com/docs/en/sub-agents)
+- [Settings docs](https://code.claude.com/docs/en/settings)
+- [tmux wiki](https://github.com/tmux/tmux/wiki)
+
+## LICENSE
 
 [MIT](LICENSE)

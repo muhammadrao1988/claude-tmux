@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24">
+  <rect width="120" height="24" rx="4" fill="#1a1a2e"/>
+  <rect width="66" height="24" rx="4" fill="#e8486a"/>
+  <rect x="62" width="4" height="24" fill="#e8486a"/>
+  <text x="33" y="16" text-anchor="middle" fill="white" font-family="sans-serif" font-size="11" font-weight="bold">Plug &amp; Play</text>
+  <text x="92" y="16" text-anchor="middle" fill="#64ffda" font-family="sans-serif" font-size="11">.claude</text>
+</svg>
