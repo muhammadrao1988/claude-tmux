@@ -7,13 +7,15 @@
 - Post status updates after completing each task
 - If blocked, message the relevant teammate via the mailbox
 
-## Custom Agents
+## Subagents
 
-This project includes custom agents in `.claude/agents/`. Use them:
+Use the project's custom subagents (`.claude/agents/`) for specialized work:
 
-- **implementer** — writes production code
-- **code-reviewer** — reviews for bugs and security issues
-- **tester** — writes and runs tests
+- Delegate implementation tasks to **implementer**
+- Delegate code review to **code-reviewer**
+- Delegate test writing and execution to **tester**
+
+When creating a team, assign teammates tasks and have them invoke these subagents as needed.
 
 ## Standards
 

@@ -59,14 +59,15 @@ tmux new -s team
 claude
 ```
 
-Then describe your team in natural language:
+Then tell Claude to create a team with your task:
 
 ```
-Create a team: one agent to build a REST API,
-one to write tests, one to review the code.
+Create a team to build a REST API with authentication.
 ```
 
-Claude creates the team, splits tmux into panes, and starts coordinating.
+Claude reads `CLAUDE.md` for team rules and knows about agents in `.claude/agents/`. It creates the team, splits tmux into panes, and starts coordinating.
+
+> **Note:** Agents in `.claude/agents/` are **subagents** (specialized tools any teammate can invoke). The **teammates** themselves are created on the fly by the team lead based on your prompt. You describe the task, Claude decides the team structure.
 
 ## NAVIGATING
 
