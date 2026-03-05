@@ -59,10 +59,16 @@ tmux new -s team
 claude
 ```
 
-Then tell Claude to create a team with your task:
+Then tell Claude to create a team. For example:
 
 ```
 Create a team to build a REST API with authentication.
+```
+
+or simply:
+
+```
+Create a team and work on the open issues in this repo.
 ```
 
 Claude reads `CLAUDE.md` for team rules and knows about agents in `.claude/agents/`. It creates the team, splits tmux into panes, and starts coordinating.
